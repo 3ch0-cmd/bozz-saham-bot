@@ -1,26 +1,43 @@
-
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BOZZ Signal</title>
 <style>
-body{background:#0d0d0d;color:#eee;font-family:sans-serif;padding:20px}
-h1{color:#f5c542}.sub{color:#999;margin-bottom:20px}
-.card{background:#1a1a1a;border:1px solid #f5c542;border-radius:12px;padding:16px;margin-bottom:12px;white-space:pre-wrap}
-.judul{color:#f5c542;font-weight:bold;margin-bottom:8px}
-button{background:#f5c542;border:0;border-radius:8px;padding:12px 20px;font-weight:bold}
-</style></head><body>
-<h1>BOZZ Signal</h1><div class="sub">Gold + Saham IDX</div>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#eee;font-family:Arial,sans-serif;padding:24px 16px 40px}
+.wrap{max-width:720px;margin:auto;text-align:center}
+h1{color:#f5c542;letter-spacing:3px;margin:10px 0 4px;font-size:34px}
+.sub{color:#999;letter-spacing:2px;font-size:12px;margin-bottom:8px}
+.garis{width:70px;height:3px;background:#f5c542;margin:14px auto 22px;border-radius:3px}
+.tgl{color:#f5c542;font-weight:bold;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.card{background:linear-gradient(160deg,#1c1c1c,#111);border:1px solid #6b5518;border-radius:14px;padding:16px}
+.kode{font-size:22px;font-weight:bold;letter-spacing:1px}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin:8px 0}
+.buy{background:#123d22;color:#2ee06f}.sell{background:#3d1212;color:#ff5a5a}
+.harga{color:#ccc;font-size:15px}
+button{background:#f5c542;border:0;border-radius:10px;padding:13px 26px;font-weight:bold;margin-top:24px;font-size:15px}
+.kosong{color:#999;border:1px dashed #555;border-radius:14px;padding:30px}
+</style></head><body><div class="wrap">
+<h1>BOZZ SIGNAL</h1><div class="sub">SUPERTREND &bull; GOLD + SAHAM IDX</div><div class="garis"></div>
 <div id="isi">Memuat signal...</div>
-<button onclick="muat()">Muat Ulang</button>
+<button onclick="muat()">Muat Ulang</button></div>
 <script>
 async function muat(){
  const el=document.getElementById('isi');
  try{
   const r=await fetch('https://ntfy.sh/bozz-gold-3ch0-x7k9p2/json?poll=1&since=all');
   const t=await r.text();
-  const msgs=t.trim().split('\n').filter(Boolean).map(x=>JSON.parse(x)).filter(m=>m.event==='message').reverse();
-  el.innerHTML=msgs.length?msgs.map(m=>'<div class="card"><div class="judul">'+(m.title||'Signal')+'</div>'+m.message+'</div>').join(''):'<div class="card">Belum ada signal</div>';
- }catch(e){el.innerHTML='<div class="card">Gagal memuat, coba Muat Ulang</div>'}
+  const msgs=t.trim().split('\n').filter(Boolean).map(x=>JSON.parse(x)).filter(m=>m.event==='message');
+  if(!msgs.length){el.innerHTML='<div class="kosong">Belum ada signal</div>';return}
+  const m=msgs[msgs.length-1];
+  const tgl=new Date(m.time*1000).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
+  let kartu='';
+  m.message.split('\n').forEach(baris=>{
+   const x=baris.match(/([A-Z]{3,5})\s*-\s*(BUY|SELL)\s*@\s*(.+)/i);
+   if(x){const s=x[2].toUpperCase();
+    kartu+='<div class="card"><div class="kode">'+x[1]+'</div><span class="badge '+(s==='BUY'?'buy':'sell')+'">'+s+'</span><div class="harga">'+x[3]+'</div></div>'}
+  });
+  el.innerHTML='<div class="tgl">'+(m.title||'Signal')+'<br><span style="color:#999;font-weight:normal;font-size:13px">'+tgl+'</span></div><div class="grid">'+(kartu||'<div class="kosong">'+m.message+'</div>')+'</div>';
+ }catch(e){el.innerHTML='<div class="kosong">Gagal memuat, coba Muat Ulang</div>'}
 }
 muat();
 </script></body></html>
